@@ -5393,6 +5393,7 @@ addEventListener('mousedown',e=>{if(e.target.id!='c')return;if(Oy.tp)Tp.kilitle(
 addEventListener('wheel',e=>{if(Oy.durum=='menu'&&e.target.id=='c'&&$('pk').classList.contains('ac'))Oy.zoomDh=kis((Oy.zoomDh||5)*(1+kis(e.deltaY,-120,120)*.0011),1.1,7);if(Oy.durum!='menu')if(Oy.tp)Tp.uzH=kis(Tp.uzH+Math.sign(e.deltaY)*.45,2.4,6.2);else Oy.uzH=kis(Oy.uzH+Math.sign(e.deltaY)*1.2,12,20)},{passive:true});
 function duraklat(){if($('son').classList.contains('ac')||$('egs').classList.contains('ac'))return;$('dbas').textContent=Oy.ag?'Maç sürüyor':'Duraklatıldı';$('bcm').textContent=Oy.ag?'Odadan çık':'Maçtan çık';Oy.dur=!Oy.dur;Oy.bas={};Oy.fare.sol=0;$('dur').classList.toggle('ac',Oy.dur);if(Oy.tp)Oy.dur?Tp.birak():Tp.kilitle();document.body.style.cursor=Oy.dur?'':'none';}
 document.addEventListener('visibilitychange',()=>{if(Ses.ac)document.hidden?Ses.ac.suspend():Ses.ac.resume();if(document.hidden&&!Oy.ag&&Oy.durum=='oyun'&&!Oy.dur&&!Oy.ben.olu)duraklat()});
+/* masaüstünde sayfa gizlenmiş sayılmaz: küçültülünce ses susar, tek kişilik maç durur */if(window.masaustu)masaustu.kucul(k=>{if(Ses.ac)k?Ses.ac.suspend():Ses.ac.resume();if(k&&!Oy.ag&&Oy.durum=='oyun'&&!Oy.dur&&!Oy.ben.olu)duraklat()});
 addEventListener('keydown',e=>{if(e.code=='Escape'){const b=document.querySelector('.pan.ac [data-k]');if(b)b.click()}});
 const isn=new THREE.Raycaster(),duz=new THREE.Plane(V(0,1,0),-1.3),fv=new THREE.Vector2();
 function nisanBul(){fv.set(Oy.fare.x/innerWidth*2-1,-(Oy.fare.y/innerHeight)*2+1);isn.setFromCamera(fv,Gor.K);return isn.ray.intersectPlane(duz,Oy.nisan)}
@@ -6230,11 +6231,12 @@ function Kanal(kod,o){
  return K}
 
 // TANI: girişin nerede takıldığını tek satırda söyler; ekran görüntüsünden okunabilsin diye kısa
-const SURUM='31.12-3',Tani={kn:null,tan:'',ice:new Set(),hat:'',sifir(){this.kn=null;this.tan='bekleniyor';this.ice.clear();this.hat=''},
+/* SIRA her yayında bir artar: masaüstü sürümü yenisini bundan anlar */const SURUM='31.12-4',SIRA=4,Tani={kn:null,tan:'',ice:new Set(),hat:'',sifir(){this.kn=null;this.tan='bekleniyor';this.ice.clear();this.hat=''},
  izle(c){const p=c&&c.peerConnection;if(!p||p.izli)return;p.izli=1;p.addEventListener('icecandidate',e=>{const m=e.candidate&&/ typ (\w+)/.exec(e.candidate.candidate);if(m)this.ice.add(m[1])});p.addEventListener('iceconnectionstatechange',()=>{this.hat=p.iceConnectionState})},
  yaz(){if(!this.tan)return'Sürüm '+SURUM;const s=this.kn?this.kn.say():null;return'Sürüm '+SURUM+' · tanıştırma: '+this.tan+' · aracı: '+(s?s[0]+'/'+s[1]:'sırada')+(this.hat||this.ice.size?' · doğrudan: '+({new:'deneniyor',checking:'deneniyor',connected:'açık',completed:'açık',failed:'kapalı',disconnected:'koptu',closed:'bitti'}[this.hat]||'deneniyor')+' ('+([...this.ice].map(k=>({host:'yerel',srflx:'dış',relay:'röle',prflx:'eş'}[k]||k)).join(', ')||'yol yok')+')':'')}};
 
 // LOBİ: oda kurma, katılma, taşıyıcılar (Claude ortak odası ya da PeerJS), rövanş
+const AG_WEB='https://woodheim.github.io/son-sancak/';/* dosyadan ya da masaüstünden kurulan odanın davet adresi */
 const AG_SAYFA='https://claude.ai/artifact/JxJm5qkqx7bHBG7qP8a7qL';
 const Ag={oda:null,mesgul:0,claude:!!(window.claude&&window.claude.use),salon:null,anahtar:''};
 const uyut=ms=>new Promise(r=>setTimeout(r,ms)),hataAt=m=>{const e=new Error(m);e.acik=1;return e};
@@ -6326,8 +6328,8 @@ Ag.vurT=0;Ag.vur=()=>{const O=Ag.oda;if(O&&performance.now()-Ag.vurT<30)return;A
 Ag.kur=()=>{const ay=(k,v)=>{const O=Ag.oda;if(!O||!O.yonMu())return;O.ayar={...O.ayar,[k]:v};Ag.ayar=O.ayar;Ag.anahtar='';lobiCiz()};
  dugmeler('lh',[...HARITALAR.map((h,i)=>[h.ad,'',0,'h'+i]),['Rastgele','',0,'?']],()=>Ag.oda?Ag.oda.ayar.harita:0,i=>ay('harita',i));dugmeler('ls',SURE_AD.map(a=>[a]),()=>Ag.oda?SURELER.indexOf(Ag.oda.ayar.sure):0,i=>ay('sure',SURELER[i]));dugmeler('lmo',MODLAR.map(m=>[m]),()=>Ag.oda?Ag.oda.ayar.mod:0,i=>ay('mod',i));dugmeler('lzo',ZORLAR.map(m=>[m]),()=>Ag.oda?Ag.oda.ayar.zor:1,i=>ay('zor',i));dugmeler('lhf',[['Kapalı'],[HAFTA[haftaNo()].ad]],()=>Ag.oda&&Ag.oda.ayar.hf?1:0,i=>ay('hf',i?haftaNo():0));dugmeler('lkam',KAMLAR.map((m,i)=>[m,'',0,'v'+i]),()=>Ag.oda?Ag.oda.ayar.kam:0,i=>ay('kam',i));$('lb').oninput=e=>ay('bot',+e.target.value);
  $('lad').oninput=e=>{Ay.ad=e.target.value.trim();$('ad').value=Ay.ad;sakla()};$('lkur').onclick=()=>Ag.ac('',1);$('lkat').onclick=()=>Ag.ac($('lgir').value,0);$('lgir').addEventListener('keydown',e=>{if(e.key=='Enter')Ag.ac($('lgir').value,0)});$('lbas2').onclick=()=>Ag.baslat();$('lcik').onclick=()=>Ag.cik();
- $('ldav').onclick=async()=>{const O=Ag.oda;if(!O)return;const l=(Ag.claude?AG_SAYFA:location.href.split('#')[0])+'#oda-'+O.kod;try{await navigator.clipboard.writeText(l);lm(Ag.claude?'Davet linki kopyalandı. Sayfayı görebilen arkadaşların katılabilir.':'Davet linki kopyalandı.')}catch(e){lm('Kopyalanamadı. Linki elle gönder: '+l,1)}};
- $('bl').addEventListener('click',()=>setTimeout(panelAc,0));setInterval(Ag.vur,50);/* arkadaki sekmede zamanlayıcı yavaşlar: oda açıkken saat işçiden gelir */try{const w=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),50)'],{type:'text/javascript'})));w.onerror=()=>w.terminate();w.onmessage=()=>{if(document.hidden&&Ag.oda)Ag.vur()}}catch(e){}
+ $('ldav').onclick=async()=>{const O=Ag.oda;if(!O)return;const l=(Ag.claude?AG_SAYFA:/^http/.test(location.protocol)?location.href.split('#')[0]:AG_WEB)+'#oda-'+O.kod;try{await navigator.clipboard.writeText(l);lm(Ag.claude?'Davet linki kopyalandı. Sayfayı görebilen arkadaşların katılabilir.':'Davet linki kopyalandı.')}catch(e){lm('Kopyalanamadı. Linki elle gönder: '+l,1)}};
+ $('bl').addEventListener('click',()=>setTimeout(panelAc,0));if(window.masaustu){const c=document.createElement('button');c.id='bcik';c.textContent='Oyundan çık';c.onclick=()=>masaustu.cik();document.querySelector('.yol').appendChild(c)}setInterval(Ag.vur,50);/* arkadaki sekmede zamanlayıcı yavaşlar: oda açıkken saat işçiden gelir */try{const w=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),50)'],{type:'text/javascript'})));w.onerror=()=>w.terminate();w.onmessage=()=>{if(document.hidden&&Ag.oda)Ag.vur()}}catch(e){}
  const bak=()=>{const m=/^#oda-([A-Za-z]{5})$/.exec(location.hash);if(m&&!Ag.oda){Ses.basla&&0;setTimeout(()=>{if(Oy.durum=='menu'){panelAc();$('lgir').value=m[1].toUpperCase();Ag.ac(m[1],0)}},50)}};addEventListener('hashchange',bak);setTimeout(bak,300);addEventListener('pagehide',()=>{if(Ag.oda)Ag.oda.ayril()})};
 
 })();</script></body></html>
